@@ -147,7 +147,7 @@ El LiDAR LD19 del MentorPi da dos problemas con el software de Hiwonder:
 
 | Tópico | Rejilla | Lo usa |
 |---|---|---|
-| `/scan_fixed` | 0 a 360° | `slam_toolbox`, AMCL y nuestro nodo de misión |
+| `/scan_fixed` | 0 a 360° | `slam_toolbox` y nuestro nodo de misión |
 | `/scan_rf2o` | −180 a +180° | `rf2o_laser_odometry` |
 
 ```bash
