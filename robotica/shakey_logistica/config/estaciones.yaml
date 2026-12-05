@@ -1,0 +1,106 @@
+# estaciones.yaml - configuracion del nodo de mision por MQTT (mision_mqtt.py)
+# Mapas: AMCL con map_equipo2_lab, A* con map_equipo2_lab_edit (resolucion 0.05 m, origen [-4.05, -5.49]), marco "map".
+# Nombres IGUALES que en Optix / Node-RED: S1, S2 (recogida), D1, D2 (entrega), C1 (cargador).
+
+estaciones:
+  S1: {x: 4.960, y: 2.764, yaw: 0.0}   # recogida (antes S4; x ajustada por navegacion)
+  S2: {x: 3.682, y: 7.750, yaw: 0.0}   # recogida (antes S3)
+  D1: {x: 0.617, y: 5.223, yaw: 0.0}   # entrega  (antes S2)
+  D2: {x: 0.570, y: 3.340, yaw: 0.0}   # entrega  (antes S1)
+  C1: {x: 0.000, y: 0.000, yaw: 0.0}   # cargador (origen del mapa)
+cargador: C1
+pose_inicial_en_cargador: true
+recogidas: [S1, S2]
+entregas: [D1, D2]
+
+mqtt:
+  host: 192.168.137.1        # el broker esta en la laptop U (hotspot), NO en el robot
+  puerto: 1883
+  usuario: gateway           # el ACL actual ya permite: write shakey/real/#  y  read shakey/real/amr/+/cmd/#
+  password: "CAMBIAR"       # contraseña del usuario gateway (no se sube al repo)
+  prefijo: shakey/real/amr/1
+  client_id: mision_amr1     # DISTINTO al del gateway (si se repite, Mosquitto desconecta uno de los dos)
+
+topico_bateria: /ros_robot_controller/battery   # std_msgs/UInt16 en mV
+topico_scan: /scan_fixed
+topico_cmd: /controller/cmd_vel
+
+bateria:
+  # curva de bateria (la definida por el equipo): v<v_cero -> 0 %, v>v_cien -> 100 %, lineal entre ambos
+  v_cero_mv: 6400
+  v_cien_mv: 8200
+  ventana_muestras: 100      # media movil sobre el mV crudo; el % sale del valor FILTRADO
+  min_muestras: 10           # con menos muestras no hay SOC y no se aceptan ordenes
+  ventana_corta_muestras: 20 # para DECIDIR se usa el menor entre la ventana de 100 y esta (0 = desactivar). La de 100 va atrasada con el robot en marcha
+  # consumo
+  k_pct_por_m: 1.11          # % de bateria por metro (= 20 mV/m). CALIBRAR en F3 con Insights
+  fijo_pct_por_tramo: 0.5    # % extra por tramo (arranques, giros)
+  reserva_pct: 20            # debe sobrar al llegar a C1 (= 6760 mV)
+  margen_salida_pct: 5       # al cargar para una orden, sale cuando SOC >= necesario + esto
+  soc_bajo_pct: 20           # debajo de esto (sin estar cargando) se publica la alerta BATERIA_BAJA
+  soc_listo_pct: 51          # libre y sin autonomo: debajo de esto va a cargar (ruta mas larga 30.5 % + reserva 20 %)
+  soc_critico_pct: 0         # en marcha, a este nivel (6400 mV) aborta el tramo y va a cargar
+  # metas de carga
+  meta_normal_mv: 7800       # 77.8 %: orden manual / libre
+  meta_llena_mv: 8200        # 100 %: solo en modo autonomo sin orden
+  estable_s: 10              # segundos seguidos sobre la meta para dar la carga por terminada
+  carga_max_min: 90          # tope de espera en el cargador (genera alerta). Medido: carga ~0.45 mV/s => 7800 mV tarda ~25 min
+  confirmar_desconexion: true  # al terminar de cargar espera cmd/desconectado antes de moverse
+  desconexion_max_s: 0         # 0 = espera sin limite; > 0 = sale solo despues de estos segundos (con alerta DESCONEXION_TIEMPO)
+  desconexion_alerta_s: 60     # cada cuantos segundos repite la alerta DESCONECTAR_CARGADOR mientras espera
+  offset_cargador_mv: 120    # con el cargador puesto el voltaje se lee ~120 mV mas alto (medido en F0); se resta a cada muestra
+  sim_carga_pct_s: 1.0       # solo con soc_manual: rapidez de la carga simulada (% por segundo)
+  soc_manual: -1.0           # >= 0 fuerza un SOC para pruebas sin descargar la bateria
+
+ordenes:
+  gracia_tras_orden_s: 3     # espera antes de empezar tareas autonomas
+  confirm_timeout_s: 300     # espera maxima de la confirmacion de Optix en cada estacion
+  recordar_ordenes: 20       # order_id recordados (idempotencia)
+
+autonomo:
+  activo: false              # AUTO se activa por MQTT (cmd/modo)
+  espera_en_estacion_s: 5    # simula recoger / dejar
+  evitar_repetir: true       # no repite la misma combinacion S-D dos veces seguidas
+
+navegacion:
+  timeout_s: 180
+  radio_llegada_m: 0.30
+  reintentos: 2
+  orientar_por_ruta: true
+
+retroceso:
+  activo: true
+  dist_choque_m: 0.08        # bloqueo si algo queda a menos de esto de la DEFENSA, en su carril
+  tiempo_bloqueo_s: 1.5
+  dist_atras_libre_m: 0.25
+  distancia_m: 0.25
+  velocidad_mps: 0.12
+  angulo_frente_rad: 0.0
+  cono_deg: 25
+  tiempo_sin_avance_s: 4.0
+  avance_minimo_m: 0.05
+  max_retrocesos: 3
+
+giro:
+  activo: true
+  umbral_deg: 75
+  tolerancia_deg: 20         # la media vuelta termina mas alineada
+  velocidad_mps: 0.10
+  radio_giro_m: 0.30
+  largo_tramo_m: 0.35
+  dist_libre_m: 0.25
+  max_tramos: 8
+  espacio_lado_min_m: 0.60   # gira hacia el lado de la ruta salvo que tenga menos espacio que esto
+
+huella:                      # medidas del robot DESDE EL CENTRO DEL LIDAR (medir con regla)
+  frente_m: 0.12
+  atras_m: 0.10
+  medio_ancho_m: 0.08      # llanta a llanta 16 cm
+  margen_m: 0.15
+  ignorar_radio_m: 0.13       # lecturas del LiDAR mas cerca que esto son el propio robot (antena)
+
+ancla:                       # mientras el robot esta detenido (cargando, esperando confirmacion, libre)
+  activo: true               # re-publica su ultima pose para que la deriva de la IMU no lo mueva en el mapa
+  periodo_s: 15
+  durante_stop: true         # en STOP el ancla lo mantiene en su lugar (false solo si lo van a mover a mano)
+  cov_max_reanudar: 0.05     # al REANUDAR, si la covarianza x/y de AMCL pasa de esto sigue DETENIDO (alerta LOC_DUDOSA)

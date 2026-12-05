@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>shakey_logistica</name>
+  <version>0.1.0</version>
+  <description>Logistica autonoma del MentorPi: estaciones, carga por bateria y ordenes por MQTT (SHAKEY STORAGE)</description>
+  <maintainer email="A01738380@tec.mx">Edwin Salazar</maintainer>
+  <license>MIT</license>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>nav2_msgs</exec_depend>
+  <exec_depend>action_msgs</exec_depend>
+  <exec_depend>std_srvs</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

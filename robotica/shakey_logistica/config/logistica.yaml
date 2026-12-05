@@ -1,0 +1,69 @@
+# Configuracion de logistica_auto.py (pruebas SIN MQTT)  (AMCL: map_equipo2_lab, planeacion: map_equipo2_lab_edit)
+# Nombres iguales que en Optix / Node-RED: S1, S2 (recogida), D1, D2 (entrega), C1 (cargador)
+
+estaciones:
+  C1: {x: 0.000, y: 0.000}      # cargador de bateria (origen: el robot arranca aqui)
+  S1: {x: 4.960, y: 2.764}      # recogida (antes S4)
+  S2: {x: 3.682, y: 7.750}      # recogida (antes S3)
+  D1: {x: 0.617, y: 5.223}      # entrega  (antes S2)
+  D2: {x: 0.570, y: 3.340}      # entrega  (antes S1)
+cargador: C1
+
+# Tareas en ciclo: [recoger, entregar]
+tareas:
+  - [S2, D2]
+  - [S1, D1]
+  - [S2, D1]
+  - [S1, D2]
+tiempo_recoger_s: 5
+tiempo_entregar_s: 5
+
+topico_bateria: /ros_robot_controller/battery   # std_msgs/UInt16 en mV
+topico_scan: /scan_fixed
+topico_cmd: /controller/cmd_vel
+topico_odom: /odom
+
+bateria:
+  v_minimo: 6.2            # en marcha, debajo de esto aborta y va a cargar
+  v_reserva: 7.0           # voltaje que debe quedar al regresar a C1 despues de una tarea
+  v_salida: 7.8            # sale del cargador al llegar aqui (8.2 tarda mucho con el robot prendido)
+  estable_s: 10            # segundos seguidos arriba de v_salida para salir
+  carga_max_min: 60        # tiempo maximo esperando en el cargador
+  v_por_metro: 0.02        # V que baja por metro recorrido (valor inicial, se ajusta solo)
+  ajuste_automatico: true
+  v_manual: -1.0           # >= 0 simula el voltaje (ej. 7.1) para probar sin descargar
+
+navegacion:
+  timeout_s: 180
+  radio_llegada_m: 0.30     # llega si queda a menos de esto del punto (area, no punto exacto)
+  reintentos: 2
+
+retroceso:
+  activo: true
+  dist_choque_m: 0.08      # bloqueo si algo queda a menos de esto de la DEFENSA, en su carril, por tiempo_bloqueo_s
+  tiempo_bloqueo_s: 1.5
+  dist_atras_libre_m: 0.25
+  distancia_m: 0.25
+  velocidad_mps: 0.12
+  angulo_frente_rad: 0.0   # angulo del LiDAR que apunta al frente (verificar)
+  cono_deg: 25
+  tiempo_sin_avance_s: 4.0  # si con meta activa no avanza 5 cm en este tiempo -> atorado
+  avance_minimo_m: 0.05
+
+giro:                      # media vuelta en varios puntos (el Ackermann no gira en su lugar)
+  activo: true
+  umbral_deg: 75           # si el destino queda a mas de esto de su frente, maniobra antes de salir
+  tolerancia_deg: 20       # termina cuando el frente queda dentro de esto (menos = sale mas alineado)
+  velocidad_mps: 0.10      # lento: ayuda a que la localizacion no se pierda
+  radio_giro_m: 0.30       # radio de giro (el minimo del MentorPi es ~0.26 m)
+  largo_tramo_m: 0.35      # cuanto avanza/retrocede en cada tramo
+  dist_libre_m: 0.25       # (ya no se usa: las maniobras usan la huella)
+  max_tramos: 8
+  espacio_lado_min_m: 0.60   # gira hacia el lado de la ruta salvo que tenga menos espacio que esto
+
+huella:                    # medidas del robot DESDE EL CENTRO DEL LIDAR
+  frente_m: 0.12           # hasta la defensa delantera
+  atras_m: 0.10            # hasta la defensa trasera
+  medio_ancho_m: 0.08      # llanta a llanta 16 cm
+  margen_m: 0.15           # las maniobras paran si la carroceria queda a menos de esto de algo
+  ignorar_radio_m: 0.13       # lecturas del LiDAR mas cerca que esto son el propio robot (antena)
