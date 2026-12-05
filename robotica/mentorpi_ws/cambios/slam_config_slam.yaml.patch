@@ -1,0 +1,11 @@
+--- a/src/slam/config/slam.yaml
++++ b/src/slam/config/slam.yaml
+@@ -14,7 +14,7 @@
+     map_frame: map
+     base_frame: base_footprint
+     #base_frame: base_link
+-    scan_topic: scan_raw
++    scan_topic: scan_fixed
+     use_map_saver: true
+     mode: mapping  #localization
+ 

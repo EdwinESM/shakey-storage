@@ -1,0 +1,64 @@
+--- a/src/driver/controller/controller/odom_publisher_node.py
++++ b/src/driver/controller/controller/odom_publisher_node.py
+@@ -179,18 +179,49 @@
+         self.pose_pub.publish(pose)
+ 
+     def app_cmd_vel_callback(self, msg):
+-        if msg.linear.x > 0.2:
+-            msg.linear.x = 0.2
+-        if msg.linear.x < -0.2:
+-            msg.linear.x = -0.2
+-        if msg.linear.y > 0.2:
+-            msg.linear.y = 0.2
+-        if msg.linear.y < -0.2:
+-            msg.linear.y = -0.2
+-        if msg.angular.z > 0.5:
+-            msg.angular.z = 0.5
+-        if msg.angular.z < -0.5:
+-            msg.angular.z = -0.5
++        # MR3002C ajustar_arranque: VMIN=0.3 VMAX=0.35 KICK=0.5 KICK_T=0.6
++        import math, time
++        V_MIN, V_MAX, V_STOP = 0.3, 0.35, 0.02
++        KICK, KICK_T = 0.5, 0.6
++        STALL_V, STALL_T, COOLDOWN = 0.03, 0.4, 0.3
++        L, STEER_MAX = 0.145, math.radians(40.0)
++        if not hasattr(self, '_mr_sub'):
++            # velocidad real medida por rf2o: sirve para detectar que el robot esta atorado
++            self._mr_meas, self._mr_meas_t = 0.0, 0.0
++            def _mr_cb(m):
++                self._mr_meas, self._mr_meas_t = abs(m.twist.twist.linear.x), time.time()
++            self._mr_sub = self.create_subscription(Odometry, '/odom_rf2o', _mr_cb, 1)
++            self._mr_last_move, self._mr_kick_until, self._mr_stall_since = 0.0, 0.0, None
++        v, w = msg.linear.x, msg.angular.z
++        now = time.time()
++        if abs(v) < V_STOP:
++            v, w = 0.0, 0.0
++            self._mr_stall_since = None
++        else:
++            # 1) arranque desde reposo
++            if now - self._mr_last_move > 0.5:
++                self._mr_kick_until = now + KICK_T
++            self._mr_last_move = now
++            # 2) atorado: se pide avanzar pero rf2o mide velocidad casi cero
++            measuring = now - self._mr_meas_t < 0.5
++            if measuring and self._mr_meas < STALL_V and now > self._mr_kick_until + COOLDOWN:
++                if self._mr_stall_since is None:
++                    self._mr_stall_since = now
++                elif now - self._mr_stall_since > STALL_T:
++                    self._mr_kick_until = now + KICK_T
++                    self._mr_stall_since = None
++            elif not measuring or self._mr_meas >= STALL_V:
++                self._mr_stall_since = None
++            target = abs(v)
++            if now < self._mr_kick_until:
++                target = max(target, KICK)
++            else:
++                target = min(max(target, V_MIN), V_MAX)
++            k = target / abs(v)
++            v, w = v * k, w * k
++            w_max = abs(v) * math.tan(STEER_MAX) / L
++            w = max(-w_max, min(w_max, w))
++        msg.linear.x, msg.linear.y, msg.angular.z = v, 0.0, w
+         self.cmd_vel_callback(msg)
+     # def cmd_vel_callback(self, msg):
+     #     if self.machine_type == 'MentorPi_Mecanum':

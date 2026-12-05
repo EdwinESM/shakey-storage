@@ -1,0 +1,31 @@
+--- a/src/driver/controller/config/ekf.yaml
++++ b/src/driver/controller/config/ekf.yaml
+@@ -86,11 +86,7 @@
+       # do not provide some of the state variables estimated by the filter. For example, a TwistWithCovarianceStamped message
+       # has no pose information, so the first six values would be meaningless in that case. Each vector defaults to all false
+       # if unspecified, effectively making this parameter required for each sensor.
+-      odom0_config: [false, false, false,
+-                     false, false, false,
+-                     true, true, false,
+-                     false, false, true,
+-                     false, false, false]
++      odom0_config: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+ 
+       # If you have high-frequency data or are running with a low frequency parameter value, then you may want to increase
+       # the size of the subscription queue so that more measurements are fused.
+@@ -130,13 +126,9 @@
+ 
+       # Further input parameter examples
+       odom1: odom_rf2o
+-      odom1_config: [true, true, false,
+-                     false, false, true,
+-                     false, false, false,
+-                     false, false, false,
+-                     false, false, false]
++      odom1_config: [false, false, false, false, false, false, true, true, false, false, false, false, false, false, false]
+       odom1_differential: false
+-      odom1_relative: true
++      odom1_relative: false
+       odom1_queue_size: 2
+       #odom1_pose_rejection_threshold: 2.0
+       #odom1_twist_rejection_threshold: 0.2

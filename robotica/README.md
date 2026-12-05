@@ -146,7 +146,9 @@ Prefijo: `shakey/real/amr/1`
 
 ## 2. Instalación y uso
 
-Requisitos: ROS 2 con Nav2, el stack de navegación del MentorPi (`navigation`, `scan_fixer`, `rf2o`), `paho-mqtt` y `PyYAML`.
+Requisitos: ROS 2 con Nav2, el workspace de Hiwonder del MentorPi (`navigation`, `slam`, `controller`) con **nuestros cambios aplicados** (ver [`mentorpi_ws/`](mentorpi_ws/)), `scan_fixer`, `paho-mqtt` y `PyYAML`.
+
+> El workspace base del MentorPi es de **Hiwonder**, no de nuestra autoría, y no se incluye en este repo. En [`mentorpi_ws/`](mentorpi_ws/) están solo nuestros cambios (parches) y el mapa del laboratorio.
 
 ```bash
 # 1. Copiar el paquete al workspace y compilar
@@ -174,6 +176,7 @@ mosquitto_sub -h <broker> -u <usuario> -P <contraseña> -t 'shakey/real/amr/1/mi
 ## 3. Estructura
 
 ```
+mentorpi_ws/                 # cambios al workspace de Hiwonder (parches) + mapa
 shakey_logistica/
 ├── config/
 │   ├── estaciones.yaml      # estaciones, MQTT, batería, maniobras (mision_mqtt)

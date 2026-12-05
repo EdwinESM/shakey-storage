@@ -1,0 +1,25 @@
+--- a/src/navigation/config/nav2_controller_teb.yaml
++++ b/src/navigation/config/nav2_controller_teb.yaml
+@@ -39,19 +39,20 @@
+           
+       # Robot
+       max_vel_x: 0.4
++      max_vel_x_backwards: 0.02
+       max_vel_theta: 2.0 
+       acc_lim_x: 2.5
+       acc_lim_theta: 3.2
+ 
+       footprint_model: # types: "point", "circular", "two_circles", "line", "polygon"
+         type: "circular"
+-        radius: 0.05 # for type "circular"
++        radius: 0.15 # for type "circular"
+ 
+       # GoalTolerance
+       free_goal_vel: True
+           
+       # Obstacles
+-      min_obstacle_dist: 0.15
++      min_obstacle_dist: 0.10
+       inflation_dist: 0.3
+       include_costmap_obstacles: True
+       costmap_obstacles_behind_robot_dist: 1.0
