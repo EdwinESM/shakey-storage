@@ -31,7 +31,6 @@ No se usaron `multi`, `example`, `calibration` ni `yolov5_ros2`; este último fu
 | `navigation/config/nav2_params.yaml` | `use_astar: true` | Planificar con A* en vez de Dijkstra |
 | | `robot_radius` 0.05 → 0.15 m; `inflation_radius` 0.05 → 0.45 m (global) y 0.35 m (local) | El radio original era menor que el robot real y las rutas pasaban pegadas a los racks |
 | | `min_velocity` en x de −0.26 a 0.0 | Nav2 no da reversa; los retrocesos los hace nuestro nodo con la huella del robot |
-| | `default_nav_to_pose_bt_xml` → `bt_solo_adelante.xml` | Árbol de comportamiento propio sin maniobras de reversa |
 | `navigation/config/nav2_controller_teb.yaml` | `radius` 0.05 → 0.15, `min_obstacle_dist` 0.15 → 0.10, `max_vel_x_backwards` 0.02 | Huella real del robot y reversa casi nula |
 | `slam/config/slam.yaml` | `scan_topic: scan_fixed` | Usar el scan corregido de `scan_fixer` |
 | `driver/controller/config/ekf.yaml` | El EKF toma la velocidad de `rf2o` y deja de usar la odometría de ruedas | Las ruedas se deslizan; la odometría láser es más confiable |
@@ -60,7 +59,3 @@ cp maps/map_equipo2_lab*.* ~/ros2_ws/src/slam/maps/
 | `map_equipo2_lab_edit` | Mapa editado: la mesa central es un bloque ocupado y se cerraron los huecos del contorno. Con él **planea A\*** (lo publica `mapa_planeo.launch.py` en `/map_planeo`). |
 
 Ambos tienen la misma resolución (0.05 m) y el mismo origen (−4.05, −5.49).
-
-## Pendiente de subir
-
-- [ ] `bt_solo_adelante.xml`: el árbol de comportamiento propio. Está en `~/shared` del robot.
