@@ -136,7 +136,25 @@ Prefijo: `shakey/real/amr/1`
   - Solo si la covarianza en x/y queda por debajo de 0.05 m², retoma lo que estaba haciendo. Los tiempos de espera no cuentan la pausa y la ruta se vuelve a planear desde donde quedó.
   - Si la localización queda dudosa, sigue detenido y publica la alerta `LOC_DUDOSA`.
 
-### 1.8 Maniobras propias
+### 1.8 Corrección del LiDAR (`scan_fixer`)
+
+El LiDAR LD19 del MentorPi da dos problemas con el software de Hiwonder:
+
+1. Cada vuelta trae un número de puntos distinto (501, 502, 503…). `slam_toolbox` registra el sensor con el primer escaneo y descarta todos los que no coinciden.
+2. Publica ángulos de 0 a 360°, pero `rf2o_laser_odometry` supone un escaneo centrado en el frente (−180 a +180°). Por eso confunde el frente con la parte de atrás y reporta el avance como retroceso.
+
+[`scan_fixer/scan_fixer.py`](scan_fixer/scan_fixer.py) re-muestrea cada escaneo de `/scan_raw` a una rejilla fija de 500 puntos y publica:
+
+| Tópico | Rejilla | Lo usa |
+|---|---|---|
+| `/scan_fixed` | 0 a 360° | `slam_toolbox`, AMCL y nuestro nodo de misión |
+| `/scan_rf2o` | −180 a +180° | `rf2o_laser_odometry` |
+
+```bash
+python3 scan_fixer/scan_fixer.py --ros-args -p num_points:=500
+```
+
+### 1.9 Maniobras propias
 
 - **Media vuelta en varios puntos:** como el Ackermann no gira sobre su eje, si el destino queda a más de 75° del frente, el robot hace tramos de avance y retroceso de 0.35 m antes de salir. Gira hacia el lado con más espacio.
 - **Retroceso por bloqueo:** con la huella real del robot medida desde el LiDAR, detecta un obstáculo a menos de 8 cm de la defensa o la falta de avance. Retrocede 0.25 m si hay espacio atrás y vuelve a planear, hasta 3 veces.
@@ -146,7 +164,7 @@ Prefijo: `shakey/real/amr/1`
 
 ## 2. Instalación y uso
 
-Requisitos: ROS 2 con Nav2, el workspace de Hiwonder del MentorPi (`navigation`, `slam`, `controller`) con **nuestros cambios aplicados** (ver [`mentorpi_ws/`](mentorpi_ws/)), `scan_fixer`, `paho-mqtt` y `PyYAML`.
+Requisitos: ROS 2 con Nav2, el workspace de Hiwonder del MentorPi (`navigation`, `slam`, `controller`) con **nuestros cambios aplicados** (ver [`mentorpi_ws/`](mentorpi_ws/)), [`scan_fixer`](scan_fixer/) corriendo, `paho-mqtt` y `PyYAML`.
 
 > El workspace base del MentorPi es de **Hiwonder**, no de nuestra autoría, y no se incluye en este repo. En [`mentorpi_ws/`](mentorpi_ws/) están solo nuestros cambios (parches) y el mapa del laboratorio.
 
@@ -176,7 +194,8 @@ mosquitto_sub -h <broker> -u <usuario> -P <contraseña> -t 'shakey/real/amr/1/mi
 ## 3. Estructura
 
 ```
-mentorpi_ws/                 # cambios al workspace de Hiwonder (parches) + mapa
+mentorpi_ws/                 # cambios al workspace de Hiwonder (parches) + mapas
+scan_fixer/scan_fixer.py     # corrige el LiDAR LD19 para slam_toolbox y rf2o
 shakey_logistica/
 ├── config/
 │   ├── estaciones.yaml      # estaciones, MQTT, batería, maniobras (mision_mqtt)

@@ -51,13 +51,16 @@ colcon build --packages-select navigation slam controller
 ### Mapa
 
 ```bash
-cp maps/map_equipo2_lab.* ~/ros2_ws/src/slam/maps/
+cp maps/map_equipo2_lab*.* ~/ros2_ws/src/slam/maps/
 ```
 
-`map_equipo2_lab` es el mapa original de SLAM y lo usa AMCL para localizar. Resolución: 0.05 m; origen: (−4.05, −5.49).
+| Mapa | Uso |
+|---|---|
+| `map_equipo2_lab` | Mapa original de SLAM. Con él **localiza AMCL**. |
+| `map_equipo2_lab_edit` | Mapa editado: la mesa central es un bloque ocupado y se cerraron los huecos del contorno. Con él **planea A\*** (lo publica `mapa_planeo.launch.py` en `/map_planeo`). |
+
+Ambos tienen la misma resolución (0.05 m) y el mismo origen (−4.05, −5.49).
 
 ## Pendiente de subir
 
-- [ ] `map_equipo2_lab_edit.pgm/.yaml`: el mapa editado con el que planea A*. No venía en el workspace.
 - [ ] `bt_solo_adelante.xml`: el árbol de comportamiento propio. Está en `~/shared` del robot.
-- [ ] Nodo `scan_fixer`: publica `/scan_fixed`.
